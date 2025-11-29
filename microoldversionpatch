@@ -1,0 +1,328 @@
+Index: Fraud/src/main/resources/application.properties
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>ISO-8859-1
+===================================================================
+diff --git a/Fraud/src/main/resources/application.properties b/Fraud/src/main/resources/application.properties
+--- a/Fraud/src/main/resources/application.properties	
++++ b/Fraud/src/main/resources/application.properties	(date 1763836281452)
+@@ -8,3 +8,4 @@
+ spring.jpa.show-sql=true
+ spring.jpa.properties.hibernate.format_sql=true
+ spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
++eureka.client.service-url.defaultZone=http://localhost:8761/eureka
+Index: Fraud/pom.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Fraud/pom.xml b/Fraud/pom.xml
+--- a/Fraud/pom.xml	
++++ b/Fraud/pom.xml	(date 1763838022134)
+@@ -3,13 +3,12 @@
+          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+     <modelVersion>4.0.0</modelVersion>
+     <parent>
+-        <groupId>org.springframework.boot</groupId>
+-        <artifactId>spring-boot-starter-parent</artifactId>
+-        <version>3.5.8</version>
+-        <relativePath/> <!-- lookup parent from repository -->
+-    </parent>
+-    <groupId>com.Amigos</groupId>
++        <groupId>com.Amigos</groupId>
++        <artifactId>IntoToMicroserv</artifactId>
++        <version>0.0.1-SNAPSHOT</version>
++    </parent>
+     <artifactId>Fraud</artifactId>
++    <packaging>pom</packaging>
+     <version>0.0.1-SNAPSHOT</version>
+     <name>Fraud</name>
+     <description>Fraud</description>
+@@ -59,6 +58,10 @@
+             <groupId>org.springframework.boot</groupId>
+             <artifactId>spring-boot-starter-test</artifactId>
+             <scope>test</scope>
++        </dependency>
++        <dependency>
++            <groupId>org.springframework.cloud</groupId>
++            <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+         </dependency>
+     </dependencies>
+ 
+Index: Fraud/Fraud.iml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Fraud/Fraud.iml b/Fraud/Fraud.iml
+new file mode 100644
+--- /dev/null	(date 1763840634694)
++++ b/Fraud/Fraud.iml	(date 1763840634694)
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<module version="4">
++  <component name="AdditionalModuleElements">
++    <content url="file://$MODULE_DIR$" dumb="true">
++      <sourceFolder url="file://$MODULE_DIR$/src/main/java" isTestSource="false" />
++      <sourceFolder url="file://$MODULE_DIR$/src/main/resources" type="java-resource" />
++    </content>
++  </component>
++</module>
+\ No newline at end of file
+Index: pom.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml	
++++ b/pom.xml	(date 1763838699706)
+@@ -2,15 +2,29 @@
+ <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+     <modelVersion>4.0.0</modelVersion>
+-    <parent>
+-        <groupId>org.springframework.boot</groupId>
+-        <artifactId>spring-boot-starter-parent</artifactId>
+-        <version>3.5.7</version>
+-        <relativePath/> <!-- lookup parent from repository -->
+-    </parent>
++<!--    <parent>-->
++<!--        <groupId>org.springframework.boot</groupId>-->
++<!--        <artifactId>spring-boot-starter-parent</artifactId>-->
++<!--        <version>3.5.7</version>-->
++<!--        <relativePath/> &lt;!&ndash; lookup parent from repository &ndash;&gt;-->
++<!--    </parent>-->
+     <groupId>com.Amigos</groupId>
+     <artifactId>IntoToMicroserv</artifactId>
+     <version>0.0.1-SNAPSHOT</version>
++    <packaging>pom</packaging>
++
++
++    <modules>
++        <module>customer</module>
++        <module>fraud</module>
++        <module>eureka-server</module>
++<!--        <module>clients</module>-->
++<!--        <module>notification</module>-->
++<!--        <module>apigw</module>-->
++<!--        <module>amqp</module>-->
++    </modules>
++
++
+     <name>IntoToMicroserv</name>
+     <description>IntoToMicroserv</description>
+     <url/>
+@@ -27,9 +41,11 @@
+         <url/>
+     </scm>
+     <properties>
+-        <java.version>21</java.version>
++        <java.version>17</java.version>
+         <spring.boot.dependencies.version>2.5.7</spring.boot.dependencies.version>
+         <spring.cloud-version>2020.0.3</spring.cloud-version>
++        <maven.compiler.source>17</maven.compiler.source>
++        <maven.compiler.target>17</maven.compiler.target>
+     </properties>
+ 
+     <dependencyManagement>
+Index: Customer/src/main/java/com.amigos.customer/Customer.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Customer/src/main/java/com.amigos.customer/Customer.java b/Customer/src/main/java/com.amigos.customer/Customer.java
+--- a/Customer/src/main/java/com.amigos.customer/Customer.java	
++++ b/Customer/src/main/java/com.amigos.customer/Customer.java	(date 1763840028344)
+@@ -1,7 +1,12 @@
+ package com.amigos.customer;
+ 
+-import jakarta.persistence.*;
+ import lombok.*;
++import org.hibernate.annotations.Entity;
++
++import javax.persistence.GeneratedValue;
++import javax.persistence.GenerationType;
++import javax.persistence.Id;
++import javax.persistence.SequenceGenerator;
+ 
+ /**
+     @author pc
+Index: Customer/src/main/resources/application.properties
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>ISO-8859-1
+===================================================================
+diff --git a/Customer/src/main/resources/application.properties b/Customer/src/main/resources/application.properties
+--- a/Customer/src/main/resources/application.properties	
++++ b/Customer/src/main/resources/application.properties	(date 1763839855708)
+@@ -1,5 +1,5 @@
+ spring.application.name=Customers
+-server.port=8080
++server.port=8082
+ spring.datasource.url=jdbc:postgresql://localhost:5432/customer_db
+ spring.datasource.username=postgres
+ spring.datasource.password=postgres
+@@ -8,3 +8,5 @@
+ spring.jpa.show-sql=true
+ spring.jpa.properties.hibernate.format_sql=true
+ spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
++eureka.client.service-url.defaultZone=http://localhost:8761/eureka
++
+Index: Customer/pom.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Customer/pom.xml b/Customer/pom.xml
+--- a/Customer/pom.xml	
++++ b/Customer/pom.xml	(date 1763838041394)
+@@ -3,13 +3,12 @@
+ 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+ 	<modelVersion>4.0.0</modelVersion>
+ 	<parent>
+-		<groupId>org.springframework.boot</groupId>
+-		<artifactId>spring-boot-starter-parent</artifactId>
+-		<version>3.5.7</version>
+-		<relativePath/> <!-- lookup parent from repository -->
+-	</parent>
+-	<groupId>com.Amigos</groupId>
++		<groupId>com.Amigos</groupId>
++		<artifactId>IntoToMicroserv</artifactId>
++		<version>0.0.1-SNAPSHOT</version>
++	</parent>
+ 	<artifactId>Customers</artifactId>
++	<packaging>pom</packaging>
+ 	<version>0.0.1-SNAPSHOT</version>
+ 	<name>Customers</name>
+ 	<description>Customers</description>
+@@ -50,10 +49,12 @@
+ 			<groupId>org.springframework.boot</groupId>
+ 			<artifactId>spring-boot-starter-web</artifactId>
+ 		</dependency>
++
+ 		<dependency>
+ 			<groupId>org.springframework.cloud</groupId>
+ 			<artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+ 		</dependency>
++
+ 		<dependency>
+ 			<groupId>org.springframework.boot</groupId>
+ 			<artifactId>spring-boot-starter-data-jpa</artifactId>
+Index: Customer/Customers.iml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Customer/Customers.iml b/Customer/Customers.iml
+new file mode 100644
+--- /dev/null	(date 1763840621287)
++++ b/Customer/Customers.iml	(date 1763840621287)
+@@ -0,0 +1,9 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<module version="4">
++  <component name="AdditionalModuleElements">
++    <content url="file://$MODULE_DIR$" dumb="true">
++      <sourceFolder url="file://$MODULE_DIR$/src/main/java" isTestSource="false" />
++      <sourceFolder url="file://$MODULE_DIR$/src/main/resources" type="java-resource" />
++    </content>
++  </component>
++</module>
+\ No newline at end of file
+Index: eureka-server/src/main/java/com/amigos/eurekaserver/EurekaServerApplication.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/eureka-server/src/main/java/com/amigos/eurekaserver/EurekaServerApplication.java b/eureka-server/src/main/java/com/amigos/eurekaserver/EurekaServerApplication.java
+--- a/eureka-server/src/main/java/com/amigos/eurekaserver/EurekaServerApplication.java	
++++ b/eureka-server/src/main/java/com/amigos/eurekaserver/EurekaServerApplication.java	(date 1763839603575)
+@@ -4,8 +4,10 @@
+ import org.springframework.boot.autoconfigure.SpringBootApplication;
+ import org.springframework.cloud.netflix.eureka.server.EnableEurekaServer;
+ 
+-@SpringBootApplication
+-@EnableEurekaServer
++@SpringBootApplication(exclude = {
++		org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration.class,
++		org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration.class
++})@EnableEurekaServer
+ public class EurekaServerApplication {
+ 
+ 	public static void main(String[] args) {
+Index: eureka-server/pom.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/eureka-server/pom.xml b/eureka-server/pom.xml
+--- a/eureka-server/pom.xml	
++++ b/eureka-server/pom.xml	(date 1763838238013)
+@@ -3,12 +3,11 @@
+ 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+ 	<modelVersion>4.0.0</modelVersion>
+ 	<parent>
+-		<groupId>org.springframework.boot</groupId>
+-		<artifactId>spring-boot-starter-parent</artifactId>
+-		<version>4.0.0</version>
+-		<relativePath/> <!-- lookup parent from repository -->
++		<groupId>com.Amigos</groupId>
++		<artifactId>IntoToMicroserv</artifactId>
++		<version>0.0.1-SNAPSHOT</version>
+ 	</parent>
+-	<groupId>com.Amigos</groupId>
++	<packaging>pom</packaging>
+ 	<artifactId>eureka-server</artifactId>
+ 	<version>0.0.1-SNAPSHOT</version>
+ 	<name>eureka-server</name>
+@@ -35,10 +34,10 @@
+ <!--			<groupId>org.springframework.boot</groupId>-->
+ <!--			<artifactId>spring-boot-starter-data-jpa</artifactId>-->
+ <!--		</dependency>-->
+-		<dependency>
+-			<groupId>org.springframework.boot</groupId>
+-			<artifactId>spring-boot-starter-webmvc</artifactId>
+-		</dependency>
++<!--		<dependency>-->
++<!--			<groupId>org.springframework.boot</groupId>-->
++<!--			<artifactId>spring-boot-starter-webmvc</artifactId>-->
++<!--		</dependency>-->
+ 		<dependency>
+ 			<groupId>org.springframework.cloud</groupId>
+ 			<artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+@@ -48,12 +47,12 @@
+ 			<artifactId>spring-cloud-starter-netflix-eureka-server</artifactId>
+ 		</dependency>
+ 
+-		<dependency>
+-			<groupId>org.springframework.boot</groupId>
+-			<artifactId>spring-boot-devtools</artifactId>
+-			<scope>runtime</scope>
+-			<optional>true</optional>
+-		</dependency>
++<!--		<dependency>-->
++<!--			<groupId>org.springframework.boot</groupId>-->
++<!--			<artifactId>spring-boot-devtools</artifactId>-->
++<!--			<scope>runtime</scope>-->
++<!--			<optional>true</optional>-->
++<!--		</dependency>-->
+ <!--		<dependency>-->
+ <!--			<groupId>org.postgresql</groupId>-->
+ <!--			<artifactId>postgresql</artifactId>-->
+@@ -69,11 +68,11 @@
+ <!--			<artifactId>spring-boot-starter-data-jpa-test</artifactId>-->
+ <!--			<scope>test</scope>-->
+ <!--		</dependency>-->
+-		<dependency>
+-			<groupId>org.springframework.boot</groupId>
+-			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+-			<scope>test</scope>
+-		</dependency>
++<!--		<dependency>-->
++<!--			<groupId>org.springframework.boot</groupId>-->
++<!--			<artifactId>spring-boot-starter-webmvc-test</artifactId>-->
++<!--			<scope>test</scope>-->
++<!--		</dependency>-->
+ 	</dependencies>
+ 	<dependencyManagement>
+ 		<dependencies>
